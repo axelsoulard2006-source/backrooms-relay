@@ -184,17 +184,18 @@ function cleanAsc(a, num) {
   const u = {}; if (a.u && typeof a.u === 'object') for (const k of Object.keys(a.u).slice(0, 30)) if (/^[a-z_0-9]{2,16}$/.test(k)) u[k] = num(a.u[k], 0, 5, 0);
   const best = {}; if (a.best && typeof a.best === 'object') for (let p = 0; p <= 10; p++) if (a.best[p]) best[p] = num(a.best[p], 0, 15, 0);
   // niveau de chaque classe (xp) et nœuds de son arbre de compétences ; build choisi au village
+  const ASC_CLS = ['chevalier', 'mage', 'archer', 'berserk', 'mutant'];   // garder synchro avec Q.CLASSES (js/arena/asc-classes.js du jeu)
   const sid = v => typeof v === 'string' && /^[a-z_0-9]{2,24}$/.test(v) ? v : null;
   const cls = {}, C = a.cls && typeof a.cls === 'object' ? a.cls : {};
-  for (const k of ['chevalier', 'mage', 'archer']) { const c = C[k] && typeof C[k] === 'object' ? C[k] : {}, nodes = {}; if (c.nodes && typeof c.nodes === 'object') for (const id of Object.keys(c.nodes).slice(0, 120)) if (sid(id)) nodes[id] = num(c.nodes[id], 0, 5, 0); const pw = Array.isArray(c.pw) ? Array.from(new Set(c.pw.filter(sid))).slice(0, 40) : []; cls[k] = { xp: num(c.xp, 0, 1e9, 0), nodes, pw }; }
+  for (const k of ASC_CLS) { const c = C[k] && typeof C[k] === 'object' ? C[k] : {}, nodes = {}; if (c.nodes && typeof c.nodes === 'object') for (const id of Object.keys(c.nodes).slice(0, 200)) if (sid(id)) nodes[id] = num(c.nodes[id], 0, 5, 0); const pw = Array.isArray(c.pw) ? Array.from(new Set(c.pw.filter(sid))).slice(0, 80) : []; cls[k] = { xp: num(c.xp, 0, 1e9, 0), nodes, pw }; }
   const s = a.sel && typeof a.sel === 'object' ? a.sel : {};
-  const sel = { cls: ['chevalier', 'mage', 'archer'].includes(s.cls) ? s.cls : null, kit: [0, 1, 2, 3].map(i => Array.isArray(s.kit) ? sid(s.kit[i]) : null), ult: sid(s.ult) };
+  const sel = { cls: ASC_CLS.includes(s.cls) ? s.cls : null, kit: [0, 1, 2, 3].map(i => Array.isArray(s.kit) ? sid(s.kit[i]) : null), ult: sid(s.ult) };
   const qs = a.q && typeof a.q === 'object' ? a.q : {}, ql = L => Array.isArray(L) ? L.slice(0, 6).filter(x => x && sid(x.id)).map(x => ({ id: x.id, p: num(x.p, 0, 1e6, 0), c: x.c ? 1 : 0 })) : [];
   const q = { day: typeof qs.day === 'string' ? qs.day.slice(0, 10) : '', week: typeof qs.week === 'string' ? qs.week.slice(0, 10) : '', d: ql(qs.d), w: ql(qs.w) };
   const nmap = (x, max, lim) => { const out = {}; if (x && typeof x === 'object') for (const k of Object.keys(x).slice(0, lim)) if (sid(k)) out[k] = num(x[k], 0, max, 0); return out; };
   const wk0 = a.wk && typeof a.wk === 'object' ? a.wk : {}, wk = { key: typeof wk0.key === 'string' ? wk0.key.slice(0, 10) : '', fl: num(wk0.fl, 0, 9999, 0), t: num(wk0.t, 0, 1e7, 0) };
   return { sh: num(a.sh, 0, 1e8, 0), u, pal: num(a.pal, 0, 10, 0), best, runs: num(a.runs, 0, 1e8, 0), wins: num(a.wins, 0, 1e8, 0), fast: num(a.fast, 0, 1e7, 0), cls, sel, q,
-    inf: num(a.inf, 0, 9999, 0), st: nmap(a.st, 1e9, 80), bes: nmap(a.bes, 1e9, 40), ach: nmap(a.ach, 1, 120), title: sid(a.title) || '', wk };
+    inf: num(a.inf, 0, 9999, 0), st: nmap(a.st, 1e9, 200), bes: nmap(a.bes, 1e9, 80), ach: nmap(a.ach, 1, 400), title: sid(a.title) || '', wk };
 }
 
 // jeu 2 (COLOSSES) : compétences possédées, équipement, statistiques (formes et bornes contrôlées)
@@ -245,7 +246,7 @@ async function apiLogin(body, ip) {
 function apiMe(key) { const u = Store.data.users[key]; u.seen = Date.now(); return [200, { profile: u.profile, rk: rankView(u) }]; }
 function apiSave(key, body) {
   const u = Store.data.users[key];
-  const s = JSON.stringify(body.profile || {}); if (s.length > 30000) return [413, { error: 'Profil trop gros.' }];
+  const s = JSON.stringify(body.profile || {}); if (s.length > 60000) return [413, { error: 'Profil trop gros.' }];
   u.profile = cleanProfile(body.profile, u.name); u.seen = Date.now(); Store.touch();
   return [200, { ok: true, profile: u.profile }];
 }
