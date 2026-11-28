@@ -355,7 +355,7 @@ const cleanLook = l => { const o = {}; l = l && typeof l === 'object' ? l : {}; 
 
 function roomView(r) {
   return {
-    code: r.code, name: r.name, host: r.host, state: r.state, map: r.map, diff: r.diff, max: r.max, priv: r.priv, round: r.round, teams: r.teams || {}, ranked: !!r.ranked, created: r.created, now: Date.now(),
+    code: r.code, name: r.name, host: r.host, state: r.state, map: r.map, amap: r.amap || null, diff: r.diff, max: r.max, priv: r.priv, round: r.round, teams: r.teams || {}, ranked: !!r.ranked, created: r.created, now: Date.now(),
     players: r.order.map(id => { const c = clients.get(id); return c ? { id, name: c.name, look: c.look, level: c.level, ready: !!r.ready[id], acc: !!c.account } : null; }).filter(Boolean),
   };
 }
@@ -507,6 +507,7 @@ wss.on('connection', (ws, req) => {
         if (!r || r.host !== c.id || r.state !== 'lobby') break;
         if (MAPS.includes(m.map)) r.map = m.map; if (DIFFS.includes(m.diff)) r.diff = m.diff;
         if (m.max) r.max = Math.max(r.order.length, Math.min(8, m.max | 0));
+        if (typeof m.amap === 'string' && /^[a-z]{2,16}$/.test(m.amap)) r.amap = m.amap;   // Colosses : carte du donjon choisie par l'hôte
         if (m.priv != null) r.priv = !!m.priv; if (m.name) r.name = String(m.name).replace(/[<>]/g, '').slice(0, 28);
         // équipes du mode duel : { idJoueur: 0..5 } (seulement les joueurs du salon)
         if (m.teams && typeof m.teams === 'object') { const t = {}; for (const id of r.order) { const v = m.teams[id]; if (Number.isInteger(v) && v >= 0 && v < 6) t[id] = v; } r.teams = t; }
