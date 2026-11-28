@@ -195,7 +195,8 @@ function cleanAsc(a, num) {
   const nmap = (x, max, lim) => { const out = {}; if (x && typeof x === 'object') for (const k of Object.keys(x).slice(0, lim)) if (sid(k)) out[k] = num(x[k], 0, max, 0); return out; };
   const wk0 = a.wk && typeof a.wk === 'object' ? a.wk : {}, wk = { key: typeof wk0.key === 'string' ? wk0.key.slice(0, 10) : '', fl: num(wk0.fl, 0, 9999, 0), t: num(wk0.t, 0, 1e7, 0) };
   return { sh: num(a.sh, 0, 1e8, 0), u, pal: num(a.pal, 0, 10, 0), best, runs: num(a.runs, 0, 1e8, 0), wins: num(a.wins, 0, 1e8, 0), fast: num(a.fast, 0, 1e7, 0), cls, sel, q,
-    inf: num(a.inf, 0, 9999, 0), st: nmap(a.st, 1e9, 200), bes: nmap(a.bes, 1e9, 80), ach: nmap(a.ach, 1, 400), title: sid(a.title) || '', wk };
+    inf: num(a.inf, 0, 9999, 0), st: nmap(a.st, 1e9, 200), bes: nmap(a.bes, 1e9, 80), ach: nmap(a.ach, 1, 400), title: sid(a.title) || '', wk,
+    vu: Array.isArray(a.vu) ? Array.from(new Set(a.vu.filter(sid))).slice(0, 120) : [] };   // pouvoirs essayés en course (réduction au Marchand d'Arcanes)
 }
 
 // jeu 2 (COLOSSES) : compétences possédées, équipement, statistiques (formes et bornes contrôlées)
